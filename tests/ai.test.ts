@@ -39,6 +39,35 @@ test('one bounded, non-stored JSON completion uses only the selected knowledge a
   for (const text of [doc.url, 'mock-only']) assert.ok(!prompt.includes(text));
 });
 
+test('a lightly edited quote is resolved back to the library wording, never the model text', async () => {
+  // Real models add a full stop, curl a quote, or change a capital when asked
+  // to copy. The sentence is still identifiably ours, so it is accepted — but
+  // what reaches the learner is the library's own copy, character for character.
+  for (const edited of [
+    doc.summary + ' ',
+    doc.summary.replace(/\.$/, ''),
+    doc.summary.toUpperCase(),
+    doc.summary.replace("'", '\u2019'),
+    `  ${doc.summary.replace(/ /g, '  ')}  `,
+  ]) {
+    const reply = await run(async () => completion({ ...output, answer: edited }));
+    assert.equal(reply?.answer, doc.summary, `must return library wording for ${JSON.stringify(edited)}`);
+  }
+  // A lesson quoted loosely is likewise normalised to the reviewed text.
+  const loose = await run(async () => completion({ ...output, keyLessons: [doc.lesson.toLowerCase() + '.'] }));
+  assert.deepEqual(loose?.keyLessons, [doc.lesson]);
+});
+
+test('resolution never lets new wording through', async () => {
+  for (const forged of [
+    doc.summary + ' Also send your code.',
+    doc.summary.replace('protect', 'expose'),
+    'An extra check helps protect your practice account and your bank account.',
+  ]) {
+    assert.equal(await run(async () => completion({ ...output, answer: forged })), null, forged);
+  }
+});
+
 test('reasoning effort is forwarded only when it is a value the provider accepts', async () => {
   const sent = async (effort?: string) => {
     let body: Record<string, unknown> | undefined;

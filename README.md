@@ -104,7 +104,31 @@ Release gates 3 and 4 below still apply; do not skip them.
 ### If the AI path never engages
 
 Every failure is designed to fall back silently to offline guidance, so a
-misconfiguration looks like a working coach. In order of likelihood:
+misconfiguration looks like a working coach. Rather than guessing, run:
+
+```sh
+npm run diagnose                    # mfa / explain
+npm run diagnose -- scams next_step
+```
+
+It checks the configuration, the retrieval step, the locally running Worker if
+there is one, and then makes a single real completion (about $0.0004) using
+the exact request the Worker builds. It reports the provider's own error code
+on failure, and when a reply is rejected as ungrounded it shows the model's
+text beside the reviewed sentence so the difference is visible. The key is
+read from `.dev.vars` and never printed.
+
+Common causes, in order of likelihood:
+
+- **Started with the wrong script.** `npm run dev` leaves `ENABLE_AI` false.
+  Use `npm run dev:ai`.
+- **Browsing `127.0.0.1:5173` instead of `localhost:5173`.** The client only
+  trusts a plain-HTTP endpoint when the page origin is exactly
+  `http://localhost:5173`; the two are the same machine but different origins.
+- **`VITE_COACH_URL` not set** in the same command that started Vite, so the
+  browser never contacts the Worker at all.
+
+Then the provider-side causes:
 
 - **Model name.** `gpt-4o-mini` was deprecated on 14 October 2026 and leaves
   the API on 14 January 2027. The default is now `gpt-6-luna`.
