@@ -1,1 +1,86 @@
-[]
+[
+  {
+    "id": "KB-001",
+    "reviewedBy": "Qinghe Liu",
+    "reviewedAt": "2026-11-28",
+    "reviewerRole": "authorized replacement content reviewer",
+    "sha256": "1da107d314cce99f9b14a29dc57a2670b2524b8bfff60fbf00d1f0d47d18ab91"
+  },
+  {
+    "id": "KB-002",
+    "reviewedBy": "Qinghe Liu",
+    "reviewedAt": "2026-11-28",
+    "reviewerRole": "authorized replacement content reviewer",
+    "sha256": "fcf94b8b7b1bf0748d56185c365b7c481b1de2e4314de6c53dd6174e754532a3"
+  },
+  {
+    "id": "KB-003",
+    "reviewedBy": "Qinghe Liu",
+    "reviewedAt": "2026-11-28",
+    "reviewerRole": "authorized replacement content reviewer",
+    "sha256": "6bffde84c2e8f38a21072b107a072a1eadd8b86875bc2dff8671596ee6e15093"
+  },
+  {
+    "id": "KB-004",
+    "reviewedBy": "Qinghe Liu",
+    "reviewedAt": "2026-11-28",
+    "reviewerRole": "authorized replacement content reviewer",
+    "sha256": "16f5098d2c60f2b8e039137e53561c23fdb4e8cc378aaee2e3cb4b1e53cf0989"
+  },
+  {
+    "id": "KB-005",
+    "reviewedBy": "Qinghe Liu",
+    "reviewedAt": "2026-11-28",
+    "reviewerRole": "authorized replacement content reviewer",
+    "sha256": "ae9b933b02adfac32f7c35582f56e24ccd567d2b0607ee53c19315b45761e09e"
+  },
+  {
+    "id": "KB-006",
+    "reviewedBy": "Qinghe Liu",
+    "reviewedAt": "2026-11-28",
+    "reviewerRole": "authorized replacement content reviewer",
+    "sha256": "d31b73271873341418b6514e6c52834a6753ef93e9c700e0abb35816e95cfa7a"
+  },
+  {
+    "id": "KB-007",
+    "reviewedBy": "Qinghe Liu",
+    "reviewedAt": "2026-11-28",
+    "reviewerRole": "authorized replacement content reviewer",
+    "sha256": "0c8f12ca7841e8adfd70fdf1be5409a8dae2c3cc5079d07db7885a098fdfa40e"
+  },
+  {
+    "id": "KB-008",
+    "reviewedBy": "Qinghe Liu",
+    "reviewedAt": "2026-11-28",
+    "reviewerRole": "authorized replacement content reviewer",
+    "sha256": "e903900f0814192353c7009fbb082ee8395e8edb639bd41d01b7e12895fd3a2b"
+  },
+  {
+    "id": "KB-009",
+    "reviewedBy": "Qinghe Liu",
+    "reviewedAt": "2026-11-28",
+    "reviewerRole": "authorized replacement content reviewer",
+    "sha256": "5b2859b500164a2d5e338cc3ae1d99c160782eea60aaaf7ddd16f0b2a4c7bd2e"
+  },
+  {
+    "id": "KB-010",
+    "reviewedBy": "Qinghe Liu",
+    "reviewedAt": "2026-11-28",
+    "reviewerRole": "authorized replacement content reviewer",
+    "sha256": "9cbf9b171cbcfc75c1e28c4a6103e3d332add5ff4ca79015f4fb3b45223bf0e6"
+  },
+  {
+    "id": "KB-011",
+    "reviewedBy": "Qinghe Liu",
+    "reviewedAt": "2026-11-28",
+    "reviewerRole": "authorized replacement content reviewer",
+    "sha256": "4e359ad14eb5f0366e37cea76b465a5efe47045440ba7b67c2937ec5984b4f68"
+  },
+  {
+    "id": "KB-012",
+    "reviewedBy": "Qinghe Liu",
+    "reviewedAt": "2026-11-28",
+    "reviewerRole": "authorized replacement content reviewer",
+    "sha256": "a48987cff48c9127e9eb59a9e418d4ec76d2c1cfc2f5a0315a7907ef8e00a829"
+  }
+]

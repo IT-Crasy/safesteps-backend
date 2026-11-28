@@ -1,11 +1,11 @@
 # Content handoff: review, publish, verify
 
-**Current release state: 12 candidates, zero approved articles.** The historical JSON's `reviewed` flags and dates are not evidence of a team decision. `content/candidates.json` preserves the source-linked drafts with `status: "draft"` and `reviewedAt: null`. The Worker imports only `src/articles.json`; neither candidates nor review receipts belong in a Worker prompt, frontend bundle, or learner-facing citations. With no relevant approved record the coach returns offline mode, an unavailable message, no lessons, and no citations. The activity can continue.
+**Local publication: 12 approved articles.** Qinghe Liu, the authorized replacement content reviewer, approved all twelve current drafts on 2026-11-28. `content/candidates.json` preserves the draft history; `content/approvals.json` records the exact approved revisions. The Worker imports only `src/articles.json`. Approval of the text does not approve media, deployment or ongoing provider spending.
 
 ## Thomas: approve one article at a time
 
 1. Open the cited publisher page. Confirm publisher, URL, date, claims, consequences, lesson and module relevance. Distinguish documented outcomes from possible risks. Label fictional scenarios; do not present general advice as evidence of an incident. Use plain English and hints, not exercise answers. Do not request real details. Keep evidence of the decision in the team's review record. A working URL or an automated check is not approval.
-2. Start with KB-007: its phishing summary cites a URL about two-step verification. Replace or substantiate the source before approval. For KB-002 and KB-012, check that the incident/advice actually fits the assigned modules. For KB-001, verify the incident and enforcement dates and fine separately. Review **all twelve**, not just these examples.
+2. Read the twelve drafts in the [source-check notes](article-source-checks.md) or at `http://localhost:5173/__review/knowledge` with both checkouts adjacent and the frontend dev server running. KB-007 now cites phishing-specific guidance. Check KB-002's distinction between a service outage and losing account access, KB-012's scam-reporting advice, and KB-001's separate incident and enforcement dates. Verify **all twelve** before publication.
 3. Once approved, copy the **approved wording only** into `src/articles.json`, keeping its stable `KB-...` ID. Set `status` to `reviewed` and `reviewedAt` to the actual UTC review date (`YYYY-MM-DD`). Keep candidate history separate. Use the canonical fields in `content/candidates.json`. Keep title ≤140, summary ≤550, each consequence ≤300, lesson ≤250 characters. Only approved HTTPS publisher hosts in `scripts/shared.mjs` pass (FTC, NCSC, ICO, NAO); a new publisher needs a deliberate allowlist review.
 4. Record a receipt in `content/approvals.json` with the same `id`, `reviewedAt`, the actual human `reviewedBy`, and `sha256`. Compute the digest of the exact approved object from the backend root (replace the example ID):
 
@@ -30,7 +30,7 @@ Before releasing, run the **Verify frontend handoff** GitHub Actions workflow on
 
 ## Thomas / Isaac / Mark: three MFA video reviews (pending)
 
-In the frontend asset package review `public/videos/mfa-{introduction,correct,incorrect}.{mp4,vtt,txt}`. These assets are not part of the backend export. Do not regenerate video or call a service. Check scripts, captions, transcript and spoken wording against approved MFA guidance (candidate KB-004 and KB-009 are **not** approvals).
+In the frontend asset package review `public/videos/mfa-{introduction,correct,incorrect}.{mp4,vtt,txt}`. These assets are not part of the backend export. Do not regenerate video or call a service. Check scripts, captions, transcript and spoken wording against the published guidance in KB-004 and KB-009. The current technical findings are recorded in [the requirements review](verification.md).
 
 | Stage | Educational check | Decision |
 |---|---|---|

@@ -3,11 +3,11 @@
     "id": "KB-001",
     "title": "23andMe breach (2023)",
     "type": "incident",
-    "summary": "Reused login credentials enabled unauthorised access in 2023. The ICO imposed a £2.31 million fine in 2025.",
+    "summary": "Between April and September 2023, someone used passwords stolen in other breaches to get into 23andMe accounts where those passwords had been reused. In June 2025, the UK’s Information Commissioner’s Office (ICO) fined 23andMe £2.31 million for failing to protect users’ information.",
     "consequences": [
-      "Sensitive genetic information was exposed."
+      "The attacker accessed personal information about 155,592 UK residents. What was exposed varied: for some people it included family or health information."
     ],
-    "lesson": "Use unique passwords and enable additional authentication.",
+    "lesson": "Use a different password for each account. When a service offers two-step verification, turn it on so that signing in takes more than just a password.",
     "modules": [
       "password",
       "mfa"
@@ -17,7 +17,7 @@
       "mfa"
     ],
     "organisation": "ICO",
-    "url": "https://ico.org.uk/action-weve-taken/enforcement/2025/06/23andme/",
+    "url": "https://ico.org.uk/about-the-ico/media-centre/news-and-blogs/2025/06/23andme-fined-for-failing-to-protect-uk-users-genetic-data",
     "status": "draft",
     "reviewedAt": null
   },
@@ -25,16 +25,17 @@
     "id": "KB-002",
     "title": "WannaCry and the NHS (2017)",
     "type": "incident",
-    "summary": "Ransomware disrupted NHS services in 2017.",
+    "summary": "On 12 May 2017, WannaCry disrupted NHS services in England. It was ransomware: it locked files on affected computers and demanded payment to unlock them.",
     "consequences": [
-      "Healthcare appointments and services were disrupted."
+      "Thousands of appointments and operations were cancelled. Some patients had to travel further for emergency care."
     ],
-    "lesson": "Install security updates promptly.",
+    "lesson": "If you can’t use a service, the problem may be with the service rather than your password. Check for an outage before trying to reset it.",
     "modules": [
-      "scams"
+      "recovery"
     ],
     "tags": [
-      "scams"
+      "service availability",
+      "ransomware"
     ],
     "organisation": "NAO",
     "url": "https://www.nao.org.uk/reports/investigation-wannacry-cyber-attack-and-the-nhs/",
@@ -45,18 +46,17 @@
     "id": "KB-003",
     "title": "Impersonation of NCSC officials",
     "type": "incident",
-    "summary": "The NCSC received reports of criminals pretending to be its officials.",
+    "summary": "The UK’s National Cyber Security Centre (NCSC) received reports of people pretending to be its staff, usually by phone. Genuine NCSC callers will not ask for your password or tell you to move money to another account.",
     "consequences": [
-      "People may be tricked into disclosing information or losing money."
+      "Someone who trusts the caller could lose money or give away private information."
     ],
-    "lesson": "Verify unexpected communications independently.",
+    "lesson": "If a caller asks for money or a password, hang up. To check a contact, go to the NCSC website yourself and use “Verify an NCSC contact”.",
     "modules": [
-      "register",
       "scams"
     ],
     "tags": [
-      "register",
-      "scams"
+      "scams",
+      "impersonation"
     ],
     "organisation": "NCSC",
     "url": "https://www.ncsc.gov.uk/guidance/how-to-spot-scammers-claiming-to-be-from-the-ncsc",
@@ -67,11 +67,11 @@
     "id": "KB-004",
     "title": "Verification code scams",
     "type": "guidance",
-    "summary": "A caller may try to obtain a security code intended for your sign-in.",
+    "summary": "Your bank may send a code as a second check when you sign in. Someone pretending to help with an account problem may ask you to read that code aloud or send it to them.",
     "consequences": [
-      "A criminal may gain account access."
+      "Someone who already knows your password could use the code to sign in and move money out of your account."
     ],
-    "lesson": "Never give a verification code to an unexpected caller.",
+    "lesson": "Keep sign-in codes to yourself. If a caller asks for one, hang up. If you’re worried, call your bank using the number in its app or on your statement.",
     "modules": [
       "mfa",
       "scams"
@@ -87,20 +87,22 @@
   },
   {
     "id": "KB-005",
-    "title": "Long, separate passwords",
+    "title": "Give your email a password of its own",
     "type": "guidance",
-    "summary": "A strong separate password protects your email account.",
+    "summary": "A new account may ask for your email address and a password. Even if you use the same email address to sign in, the new password should not be your email password. Choose a long password just for that account. A few unrelated words picked at random are easier to remember than a string of letters; avoid familiar sayings and song lyrics.",
     "consequences": [
-      "Reused passwords can expose several accounts."
+      "If a shop loses a password you also use for email, someone could use it to open your inbox. Password reset links for other accounts often arrive there."
     ],
-    "lesson": "Choose a long unique password, such as one based on random words.",
+    "lesson": "If you have already used your email password on another site, change your email password to one you use nowhere else. Give the other site a different password too.",
     "modules": [
       "password",
       "register"
     ],
     "tags": [
       "password",
-      "register"
+      "register",
+      "email",
+      "password reuse"
     ],
     "organisation": "NCSC",
     "url": "https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/use-a-strong-and-separate-password-for-email",
@@ -109,60 +111,67 @@
   },
   {
     "id": "KB-006",
-    "title": "Recovering a hacked account",
+    "title": "Get back into a hacked email account",
     "type": "guidance",
-    "summary": "Use the provider’s official recovery process and check account settings.",
+    "summary": "If you see messages you did not send, or you can no longer sign in, go straight to your email provider’s website. Look under Help or Support for account recovery. Once you have access, check the settings for “forwarding”: this sends a copy of incoming mail to another address. Remove any forwarding rule you did not set up.",
     "consequences": [
-      "Unauthorised forwarding can expose future messages."
+      "An unwanted forwarding rule could keep sending someone copies of new messages, including password reset links.",
+      "Someone already signed in on another device may still have access until you sign that device out."
     ],
-    "lesson": "Change compromised passwords and check forwarding rules.",
+    "lesson": "After checking forwarding, change the email password and any others that matched it. In account settings, sign out all devices. Turn on two-step verification, an extra check when you sign in.",
     "modules": [
       "recovery"
     ],
     "tags": [
-      "recovery"
+      "recovery",
+      "email",
+      "forwarding"
     ],
     "organisation": "NCSC",
-    "url": "https://www.ncsc.gov.uk/section/respond-recover/hacked-accounts",
+    "url": "https://www.ncsc.gov.uk/guidance/recovering-a-hacked-account",
     "status": "draft",
     "reviewedAt": null
   },
   {
     "id": "KB-007",
-    "title": "Recognising phishing",
+    "title": "Check an unexpected message without using its link",
     "type": "guidance",
-    "summary": "Unexpected messages may lead to fake sign-in pages.",
+    "summary": "Phishing is a message that pretends to come from someone you trust to get you to give away information. It might say a payment failed or invite you to register for a refund. A familiar logo is not proof. Leave the link and any attachment unopened. If the claim concerns an account you have, check it using a website or phone number you already know is genuine.",
     "consequences": [
-      "Credentials may be stolen."
+      "If you enter a password or payment details on a page opened from a scam message, the person behind it could use those details to access an account.",
+      "Opening an unexpected attachment could put harmful software on your device."
     ],
-    "lesson": "Open the official service independently instead of following unexpected links.",
+    "lesson": "Ask yourself: “How would I reach this service if I had never received this message?” Use that route instead. If the message is a scam, report it and delete it.",
     "modules": [
       "scams",
       "register"
     ],
     "tags": [
       "scams",
-      "register"
+      "register",
+      "phishing"
     ],
-    "organisation": "NCSC",
-    "url": "https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/activate-2-step-verification-on-your-email",
+    "organisation": "FTC",
+    "url": "https://consumer.ftc.gov/articles/how-recognize-avoid-phishing-scams",
     "status": "draft",
     "reviewedAt": null
   },
   {
     "id": "KB-008",
-    "title": "Password managers",
+    "title": "When to let a password manager remember for you",
     "type": "guidance",
-    "summary": "A reputable password manager can generate and remember unique passwords.",
+    "summary": "A password manager keeps track of passwords so you can use a different one for each account. Your web browser may already include one. On your own device, when a site asks you to create a password, the manager can suggest a strong one and save it. The next time you sign in, it can fill it in for you.",
     "consequences": [
-      "Reusing passwords increases exposure across accounts."
+      "If you save a password in the browser on a shared computer, the next person who uses it might be able to open your account."
     ],
-    "lesson": "Use a reputable manager and protect it with additional authentication.",
+    "lesson": "On a library or other public computer, decline the offer to save a password. If your password manager has its own account, protect it with two-step verification as well as its main password.",
     "modules": [
       "password"
     ],
     "tags": [
-      "password"
+      "password",
+      "password manager",
+      "shared devices"
     ],
     "organisation": "NCSC",
     "url": "https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/password-managers",
@@ -171,13 +180,13 @@
   },
   {
     "id": "KB-009",
-    "title": "Two-step verification",
+    "title": "Add a second sign-in check to your email",
     "type": "guidance",
-    "summary": "An extra check can help protect an account beyond its password.",
+    "summary": "With two-step verification, your email service can ask for a second check as well as your password. One example is a code from an app.",
     "consequences": [
-      "A stolen password alone may allow access without an extra check."
+      "Someone who steals your password has a harder time getting into your inbox."
     ],
-    "lesson": "Enable two-step verification on important accounts.",
+    "lesson": "Look in your email account’s security settings for two-step verification and switch it on if it is available.",
     "modules": [
       "mfa"
     ],
@@ -191,13 +200,13 @@
   },
   {
     "id": "KB-010",
-    "title": "Safe account setup",
+    "title": "Choose a password when you sign up",
     "type": "guidance",
-    "summary": "Unique passwords and additional verification help secure new online accounts.",
+    "summary": "When a site asks you to create a password, your browser can suggest one. If you would rather choose your own, try a long phrase made of random words.",
     "consequences": [
-      "Poor account security can expose personal information."
+      "A familiar line from a song or film may be easy to guess."
     ],
-    "lesson": "Use distinct passwords and enable two-step verification.",
+    "lesson": "Use a suggested password or make a long one of your own. If the site offers two-factor authentication, turn it on for an extra sign-in check.",
     "modules": [
       "register",
       "password"
@@ -206,50 +215,48 @@
       "register",
       "password"
     ],
-    "organisation": "NCSC",
-    "url": "https://www.ncsc.gov.uk/collection/using-online-services-safely/securing-your-users-accounts",
+    "organisation": "FTC",
+    "url": "https://consumer.ftc.gov/articles/protect-your-personal-information-hackers-and-scammers",
     "status": "draft",
     "reviewedAt": null
   },
   {
     "id": "KB-011",
-    "title": "Online shopping fraud",
+    "title": "Check the seller behind a bargain ad",
     "type": "guidance",
-    "summary": "Unexpected shopping and payment requests can be fraudulent.",
+    "summary": "An ad offering a familiar brand at an unusually low price may lead to a fake shop. The brand name in the ad does not tell you who will take your payment.",
     "consequences": [
-      "Money or financial details may be lost."
+      "You might pay for a genuine item and receive a fake or nothing at all."
     ],
-    "lesson": "Check the retailer independently and contact your bank through official channels.",
+    "lesson": "Before you pay, search for the seller’s name and the shop’s web address alongside a word like “complaint” or “scam”.",
     "modules": [
       "scams"
     ],
     "tags": [
       "scams"
     ],
-    "organisation": "NCSC",
-    "url": "https://www.ncsc.gov.uk/section/respond-recover/citizen-shopping-online",
+    "organisation": "FTC",
+    "url": "https://consumer.ftc.gov/consumer-alerts/2025/11/how-avoid-online-shopping-scam-holiday-season",
     "status": "draft",
     "reviewedAt": null
   },
   {
     "id": "KB-012",
-    "title": "Responding to suspicious shopping sites",
+    "title": "Report a suspected fake shop without opening its link",
     "type": "guidance",
-    "summary": "Suspicious websites can be reported to the NCSC.",
+    "summary": "The UK National Cyber Security Centre has a form for reporting suspicious websites. You can report a shop’s web address without visiting the shop again.",
     "consequences": [
-      "Others may also be exposed to the same scam."
+      "A report can help protect other people who come across the same site."
     ],
-    "lesson": "Report suspicious sites using official reporting channels.",
+    "lesson": "Use the NCSC’s “Report a suspicious website” form. Copy the address carefully instead of clicking the suspicious link.",
     "modules": [
-      "scams",
-      "recovery"
+      "scams"
     ],
     "tags": [
-      "scams",
-      "recovery"
+      "scams"
     ],
     "organisation": "NCSC",
-    "url": "https://www.ncsc.gov.uk/guidance/shopping-online-securely",
+    "url": "https://www.ncsc.gov.uk/section/about-this-website/report-scam-website",
     "status": "draft",
     "reviewedAt": null
   }

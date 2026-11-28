@@ -2,7 +2,7 @@
 
 The SafeSteps Cloudflare Worker offers contextual hints for five fictional digital-safety exercises. It is not an account server: there is no sign-in, email/SMS delivery, stored learner progress or open-ended chat. The frontend can run independently.
 
-**Initial state:** AI is disabled, the global paid-attempt limit is zero, and no articles are approved for publication. A valid request therefore returns HTTP 200 with `mode: "offline"`, an honest unavailable message, and no citations. The 12 source-linked drafts in `content/` are for review, not the learner library.
+**Local state:** AI is disabled by default and the global paid-attempt limit is zero. The Worker can serve cited offline guidance from the 12 approved articles in `src/articles.json`; no provider call is needed. Drafts and approval receipts in `content/` are not served to learners.
 
 ## Run locally
 
