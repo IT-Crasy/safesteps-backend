@@ -1,0 +1,256 @@
+[
+  {
+    "id": "KB-001",
+    "title": "23andMe breach (2023)",
+    "type": "incident",
+    "summary": "Reused login credentials enabled unauthorised access in 2023. The ICO imposed a £2.31 million fine in 2025.",
+    "consequences": [
+      "Sensitive genetic information was exposed."
+    ],
+    "lesson": "Use unique passwords and enable additional authentication.",
+    "modules": [
+      "password",
+      "mfa"
+    ],
+    "tags": [
+      "password",
+      "mfa"
+    ],
+    "organisation": "ICO",
+    "url": "https://ico.org.uk/action-weve-taken/enforcement/2025/06/23andme/",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "id": "KB-002",
+    "title": "WannaCry and the NHS (2017)",
+    "type": "incident",
+    "summary": "Ransomware disrupted NHS services in 2017.",
+    "consequences": [
+      "Healthcare appointments and services were disrupted."
+    ],
+    "lesson": "Install security updates promptly.",
+    "modules": [
+      "scams"
+    ],
+    "tags": [
+      "scams"
+    ],
+    "organisation": "NAO",
+    "url": "https://www.nao.org.uk/reports/investigation-wannacry-cyber-attack-and-the-nhs/",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "id": "KB-003",
+    "title": "Impersonation of NCSC officials",
+    "type": "incident",
+    "summary": "The NCSC received reports of criminals pretending to be its officials.",
+    "consequences": [
+      "People may be tricked into disclosing information or losing money."
+    ],
+    "lesson": "Verify unexpected communications independently.",
+    "modules": [
+      "register",
+      "scams"
+    ],
+    "tags": [
+      "register",
+      "scams"
+    ],
+    "organisation": "NCSC",
+    "url": "https://www.ncsc.gov.uk/guidance/how-to-spot-scammers-claiming-to-be-from-the-ncsc",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "id": "KB-004",
+    "title": "Verification code scams",
+    "type": "guidance",
+    "summary": "A caller may try to obtain a security code intended for your sign-in.",
+    "consequences": [
+      "A criminal may gain account access."
+    ],
+    "lesson": "Never give a verification code to an unexpected caller.",
+    "modules": [
+      "mfa",
+      "scams"
+    ],
+    "tags": [
+      "mfa",
+      "scams"
+    ],
+    "organisation": "FTC",
+    "url": "https://consumer.ftc.gov/consumer-alerts/2024/03/whats-verification-code-why-would-someone-ask-me-it",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "id": "KB-005",
+    "title": "Long, separate passwords",
+    "type": "guidance",
+    "summary": "A strong separate password protects your email account.",
+    "consequences": [
+      "Reused passwords can expose several accounts."
+    ],
+    "lesson": "Choose a long unique password, such as one based on random words.",
+    "modules": [
+      "password",
+      "register"
+    ],
+    "tags": [
+      "password",
+      "register"
+    ],
+    "organisation": "NCSC",
+    "url": "https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/use-a-strong-and-separate-password-for-email",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "id": "KB-006",
+    "title": "Recovering a hacked account",
+    "type": "guidance",
+    "summary": "Use the provider’s official recovery process and check account settings.",
+    "consequences": [
+      "Unauthorised forwarding can expose future messages."
+    ],
+    "lesson": "Change compromised passwords and check forwarding rules.",
+    "modules": [
+      "recovery"
+    ],
+    "tags": [
+      "recovery"
+    ],
+    "organisation": "NCSC",
+    "url": "https://www.ncsc.gov.uk/section/respond-recover/hacked-accounts",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "id": "KB-007",
+    "title": "Recognising phishing",
+    "type": "guidance",
+    "summary": "Unexpected messages may lead to fake sign-in pages.",
+    "consequences": [
+      "Credentials may be stolen."
+    ],
+    "lesson": "Open the official service independently instead of following unexpected links.",
+    "modules": [
+      "scams",
+      "register"
+    ],
+    "tags": [
+      "scams",
+      "register"
+    ],
+    "organisation": "NCSC",
+    "url": "https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/activate-2-step-verification-on-your-email",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "id": "KB-008",
+    "title": "Password managers",
+    "type": "guidance",
+    "summary": "A reputable password manager can generate and remember unique passwords.",
+    "consequences": [
+      "Reusing passwords increases exposure across accounts."
+    ],
+    "lesson": "Use a reputable manager and protect it with additional authentication.",
+    "modules": [
+      "password"
+    ],
+    "tags": [
+      "password"
+    ],
+    "organisation": "NCSC",
+    "url": "https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/password-managers",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "id": "KB-009",
+    "title": "Two-step verification",
+    "type": "guidance",
+    "summary": "An extra check can help protect an account beyond its password.",
+    "consequences": [
+      "A stolen password alone may allow access without an extra check."
+    ],
+    "lesson": "Enable two-step verification on important accounts.",
+    "modules": [
+      "mfa"
+    ],
+    "tags": [
+      "mfa"
+    ],
+    "organisation": "NCSC",
+    "url": "https://www.ncsc.gov.uk/guidance/setting-2-step-verification-2sv",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "id": "KB-010",
+    "title": "Safe account setup",
+    "type": "guidance",
+    "summary": "Unique passwords and additional verification help secure new online accounts.",
+    "consequences": [
+      "Poor account security can expose personal information."
+    ],
+    "lesson": "Use distinct passwords and enable two-step verification.",
+    "modules": [
+      "register",
+      "password"
+    ],
+    "tags": [
+      "register",
+      "password"
+    ],
+    "organisation": "NCSC",
+    "url": "https://www.ncsc.gov.uk/collection/using-online-services-safely/securing-your-users-accounts",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "id": "KB-011",
+    "title": "Online shopping fraud",
+    "type": "guidance",
+    "summary": "Unexpected shopping and payment requests can be fraudulent.",
+    "consequences": [
+      "Money or financial details may be lost."
+    ],
+    "lesson": "Check the retailer independently and contact your bank through official channels.",
+    "modules": [
+      "scams"
+    ],
+    "tags": [
+      "scams"
+    ],
+    "organisation": "NCSC",
+    "url": "https://www.ncsc.gov.uk/section/respond-recover/citizen-shopping-online",
+    "status": "draft",
+    "reviewedAt": null
+  },
+  {
+    "id": "KB-012",
+    "title": "Responding to suspicious shopping sites",
+    "type": "guidance",
+    "summary": "Suspicious websites can be reported to the NCSC.",
+    "consequences": [
+      "Others may also be exposed to the same scam."
+    ],
+    "lesson": "Report suspicious sites using official reporting channels.",
+    "modules": [
+      "scams",
+      "recovery"
+    ],
+    "tags": [
+      "scams",
+      "recovery"
+    ],
+    "organisation": "NCSC",
+    "url": "https://www.ncsc.gov.uk/guidance/shopping-online-securely",
+    "status": "draft",
+    "reviewedAt": null
+  }
+]
