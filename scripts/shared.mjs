@@ -50,7 +50,7 @@ function main(args) {
   const check = args[0] === '--check';
   requireThat(!args.length || (check && (args.length === 1 || (args.length === 3 && args[1] === '--against' && args[2]))),
     'Usage: node scripts/shared.mjs [--check [--against FRONTEND_DIR]]');
-  const files = ['articles.json', 'contracts.ts'].map(name => [name, readFileSync(join(root, 'src', name))]);
+  const files = ['articles.json', 'contracts.ts', 'coachLessons.ts'].map(name => [name, readFileSync(join(root, 'src', name))]);
   const articles = JSON.parse(files[0][1]);
   verifyLibrary(articles, JSON.parse(readFileSync(join(root, 'content/approvals.json'))));
   const shared = join(root, 'shared');
@@ -65,7 +65,7 @@ function main(args) {
     mkdirSync(shared, { recursive: true });
     for (const [name, bytes] of files) writeFileSync(join(shared, name), bytes);
   }
-  console.log(`${check ? 'Verified' : 'Exported'} contracts.ts and articles.json (${articles.length} approved articles).`);
+  console.log(`${check ? 'Verified' : 'Exported'} contracts.ts, articles.json and coachLessons.ts (${articles.length} approved articles).`);
 }
 
 try { main(process.argv.slice(2)); } catch (error) {

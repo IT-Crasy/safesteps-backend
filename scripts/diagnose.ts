@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { intents, modules, type CoachRequest } from '../src/contracts.ts';
 import { retrieve } from '../src/knowledge.ts';
-import { buildCompletionBody, selectLibrary, validate, OPENAI_ENDPOINT, type Excerpt } from '../src/ai.ts';
+import { buildCompletionBody, selectLibrary, validate, OPENAI_ENDPOINT } from '../src/ai.ts';
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const read = (name: string) => { try { return readFileSync(join(root, name), 'utf8'); } catch { return ''; } };
@@ -70,7 +70,7 @@ library.length
   ? ok(`${library.length} document(s) the model may quote: ${library.map(d => `${d.id} (${d.type})`).join(', ')}`)
   : bad('no eligible document for this question — the Worker will not call the provider at all');
 if (!library.length) {
-  info('This is expected for "real_world_example" on a lesson with no reviewed incident.');
+  info('The lesson needs eligible reviewed guidance or an incident.');
   process.exit(1);
 }
 
@@ -141,7 +141,7 @@ if (choice?.finish_reason !== 'stop') {
 ok('finish_reason is "stop"');
 
 /* ------------------------------------------------------------ validation -- */
-console.log('\nGrounding check (the Worker only accepts verbatim reviewed text)');
+console.log('\nGrounding check (cited evidence and generated hint)');
 let parsed: unknown;
 try { parsed = JSON.parse(choice.message.content); }
 catch { bad('the model did not return parseable JSON'); info(String(choice.message.content).slice(0, 300)); process.exit(1); }
@@ -157,36 +157,5 @@ if (accepted) {
 }
 
 bad('reply rejected as ungrounded — this is why the coach falls back to offline');
-const reply = parsed as Record<string, unknown>;
-const quotable = (d: Excerpt) => [d.summary, d.lesson, ...d.consequences];
-const all = library.flatMap(quotable);
-const answer = String(reply.answer ?? '');
-const norm = (s: string) => s.toLowerCase().replace(/\s+/g, ' ').replace(/[.,;:!?"'‘’“”]/g, '').trim();
-
-if (typeof reply.answer !== 'string') info('the reply has no string "answer" field');
-else if (!all.includes(answer)) {
-  const near = all.find(s => norm(s) === norm(answer));
-  if (near) {
-    bad('the answer is a near-miss: the model edited the reviewed text');
-    info(`model   : ${JSON.stringify(answer)}`);
-    info(`library : ${JSON.stringify(near)}`);
-    info('FIX: the model must copy the text character for character. Strengthen the');
-    info('     instruction in src/ai.ts, or have the model return an ID instead of prose.');
-  } else {
-    bad('the answer does not match any reviewed sentence — the model wrote its own');
-    info(`model: ${JSON.stringify(answer.slice(0, 200))}`);
-    info('FIX: this is the anti-fabrication guard doing its job. Strengthen the');
-    info('     instruction, or switch to ID-based selection.');
-  }
-}
-const ids = library.map(d => d.id);
-const cited = Array.isArray(reply.sourceIds) ? reply.sourceIds.map(String) : [];
-const unknown = cited.filter(id => !ids.includes(id));
-if (unknown.length) { bad(`cites unknown ids: ${unknown.join(', ')}`); info(`allowed: ${ids.join(', ')}`); }
-if (Array.isArray(reply.keyLessons)) {
-  const lessons = library.map(d => d.lesson);
-  const invented = reply.keyLessons.map(String).filter(l => !lessons.includes(l));
-  if (invented.length) { bad(`keyLessons not copied verbatim: ${invented.length}`); info(JSON.stringify(invented[0]?.slice(0, 160))); }
-}
-console.log();
+info('Check the source ID, evidence excerpt, incident type and generated hint against the Worker validation rules.');
 process.exit(1);

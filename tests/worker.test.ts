@@ -1,7 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import worker, { createHandler, handle } from '../src/index.ts';
-import { retrieve } from '../src/knowledge.ts';
 
 const origin = 'http://localhost:5173';
 const route = 'https://worker.example/api/coach';
@@ -24,8 +23,7 @@ test('Worker entry point: valid request returns private, offline guidance withou
   assert.deepEqual(Object.keys(data).sort(), ['answer', 'keyLessons', 'mode', 'sourceIds']);
   assert.equal(data.mode, 'offline');
   assert.ok(data.answer.length > 0);
-  const reviewed = retrieve({moduleId: 'mfa', helpIntent: 'explain', readingLevel: 'beginner'});
-  assert.deepEqual(data.sourceIds, reviewed.slice(0, 1).map(a => a.id));
+  assert.deepEqual(data.sourceIds, ['KB-009']);
 });
 
 for (const [label, make, expected] of [

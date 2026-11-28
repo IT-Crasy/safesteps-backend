@@ -28,7 +28,7 @@ test('one bounded, non-stored JSON completion uses only the selected knowledge a
   assert.equal(seen.url, 'https://api.openai.com/v1/chat/completions');
   assert.equal(seen.method, 'POST');
   assert.equal(seen.headers.get('Authorization'), 'Bearer mock-only');
-  assert.equal(seen.redirect, 'error');
+  assert.equal(seen.redirect, 'manual');
   const body = await seen.json();
   assert.equal(body.store, false);
   assert.equal(body.model, 'mock-model');
@@ -37,6 +37,18 @@ test('one bounded, non-stored JSON completion uses only the selected knowledge a
   const prompt = JSON.stringify(body.messages);
   for (const text of [doc.id, doc.summary, doc.lesson, request.moduleId, request.helpIntent, request.readingLevel]) assert.ok(prompt.includes(text));
   for (const text of [doc.url, 'mock-only']) assert.ok(!prompt.includes(text));
+});
+
+test('generated wording is returned with a server-selected lesson and citation', async () => {
+  const value = {sourceId: doc.id, evidence: doc.summary, answer: 'Your practice account has extra protection with a second check.'};
+  assert.deepEqual(await run(async () => completion(value)), {
+    answer: value.answer, sourceIds: [doc.id], keyLessons: [doc.lesson], mode: 'ai',
+  });
+  for (const invalid of [
+    {...value, evidence: 'Unsupported quotation.'}, {...value, sourceId: 'KB-999'},
+    {...value, answer: 'Your account is 99% safer.'}, {...value, answer: 'Send me your account password.'},
+    {...value, answer: 'A different subject entirely.'},
+  ]) assert.equal(await run(async () => completion(invalid)), null);
 });
 
 test('a lightly edited quote is resolved back to the library wording, never the model text', async () => {
@@ -147,9 +159,9 @@ test('fictional scenarios never enter the AI prompt or support a citation', asyn
   assert.equal(result, null);
 });
 
-test('real-world examples require a reviewed incident, not generic guidance', async () => {
+test('examples skip the provider when the lesson has no eligible evidence', async () => {
   let calls = 0;
-  const result = await generate({ ...request, helpIntent: 'real_world_example' }, [doc], 'mock-only', 'mock', async () => {
+  const result = await generate({ ...request, helpIntent: 'real_world_example' }, [{ ...doc, type: 'scenario' }], 'mock-only', 'mock', async () => {
     calls++;
     return completion(output);
   });
@@ -160,7 +172,11 @@ test('real-world examples require a reviewed incident, not generic guidance', as
 test('real-world example labels only a cited incident summary as documented', async () => {
   const incident: Article = { ...other, type: 'incident', summary: 'A reviewed report describes a lost practice account.' };
   const example = (answer: string) => generate({ ...request, helpIntent: 'real_world_example' }, [incident, doc], 'mock-only', 'mock',
-    async () => completion({ answer, keyLessons: [], sourceIds: [incident.id] }));
+    async (_, init) => {
+      const { library } = JSON.parse(JSON.parse(String(init?.body)).messages[1].content);
+      assert.deepEqual(library.map((entry: Article) => entry.id), [incident.id]);
+      return completion({ answer, keyLessons: [], sourceIds: [incident.id] });
+    });
   assert.equal((await example(incident.summary))?.answer, `Documented incident: ${incident.summary}`);
   assert.equal(await example(incident.lesson), null);
 });

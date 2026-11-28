@@ -8,7 +8,7 @@ All three gates share **one 700 ms deadline**, not 700 ms per gate. A timeout re
 
 ### What can the provider cite?
 
-The AI can select text from reviewed, module-matched guidance and incidents only. Fictional scenarios stay in the offline path, where the answer labels them “Fictional practice.” For `real_world_example`, only reviewed incidents enter the prompt. The answer must exactly match a cited incident summary; the Worker adds “Documented incident:” after validation. A lesson or consequence alone is not an incident summary. Without an eligible incident, or if the output fails validation, the Worker returns the normal offline response. These checks enforce attribution, not the accuracy of the underlying article; that still requires human review.
+The AI writes a short explanation using a reviewed, module-matched article. For each lesson question, the Worker matches a specific passage in the approved library, gives the model the relevant practice context, and checks its evidence before returning the answer and citation. Example questions use a reviewed incident summary when available. Lessons with guidance only use it to generate a labeled fictional practice example. Missing evidence, validation failure or provider failure returns offline guidance. A matching excerpt cannot guarantee the model interpreted it correctly.
 
 This is a cap on **attempts**, not dollars, accounts, or other deployments. Keep the object name, namespace and storage stable across releases. Separate Worker environments using different namespaces have separate budgets. To set a financial ceiling, also review model/token bounds, provider pricing and project-level controls. Review platform logging separately; CORS is not authentication.
 

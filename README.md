@@ -42,19 +42,18 @@ independent gates, each of which must be changed deliberately:
 | Gate | Default | Effect while unchanged |
 |---|---|---|
 | `ENABLE_AI` | `"false"` | No provider call is attempted |
-| `GLOBAL_DAILY_LIMIT` | `"0"` | Counts as no budget, so admission refuses every paid attempt |
+| `GLOBAL_DAILY_LIMIT` | `"0"` | Counts as no budget in deployed environments, so admission refuses every paid attempt |
 | `OPENAI_API_KEY` | unset | No key, no call |
 | `VITE_COACH_URL` (frontend) | unset | The browser never contacts the Worker at all |
 
 Until all four are set, the coach answers from the twenty built-in offline
-hints. That is a working coach, not a broken one — the AI only ever *selects*
-better-fitting reviewed text, it never writes any.
+hints. In AI mode, the model writes a short explanation using a reviewed article.
 
 ### Try it locally first
 
 ```sh
 cp .dev.vars.example .dev.vars     # add a key from a dedicated OpenAI project
-npm run dev:ai                     # AI on, 50 paid attempts, localhost origin
+npm run dev:ai                     # AI on, no daily cap locally; short-term request limits remain
 ```
 
 Then, in the frontend repository:
@@ -67,9 +66,13 @@ Open the printed `http://localhost:5173` address and ask the coach a question.
 The client only allows a plain-HTTP endpoint for exactly this loopback address
 during development; everything else must be HTTPS.
 
-**How to tell it is working:** the answer is labelled *AI-selected guidance*
+**How to tell it is working:** the answer is labelled *AI-generated guidance*
 rather than *Offline guidance*. If it still says Offline, the request was made
 and something rejected the reply — check the gates above, then the model name.
+
+Local `dev:ai` bypasses only the shared daily cap so the coach can be exercised
+without resetting a Durable Object. Its short-term request limits remain in
+place. Deployed environments still require a positive `GLOBAL_DAILY_LIMIT`.
 
 ### What a call costs
 
@@ -137,9 +140,7 @@ Then the provider-side causes:
   "length"`, which `ai.ts` rejects. `OPENAI_REASONING_EFFORT` is set to `low`
   and the budget to 1200 tokens for this reason. If a future model rejects the
   parameter, clear that variable.
-- **Grounding.** A reply is only accepted if its answer is a verbatim copy of a
-  reviewed summary, consequence or lesson, and every citation is one of the
-  three retrieved documents. Anything invented is discarded by design.
+- **Grounding.** The model supplies a generated explanation, article ID and supporting excerpt. The Worker checks the excerpt against the retrieved article and screens the explanation for unsupported numbers, missing subject words, links and credential requests. These checks cannot verify every paraphrase. Each lesson question uses a specific approved passage and practice context. The citation identifies the approved article.
 
 ## Where to make changes
 
@@ -149,7 +150,7 @@ Then the provider-side causes:
 | Origin admission, standing headers, preflight | `src/http.ts`, `tests/http.test.ts` |
 | Body reading and request validation | `src/request.ts`, `tests/worker.test.ts` |
 | Approved knowledge, retrieval and offline hints | `src/articles.json`, `src/knowledge.ts`, [content review and export guide](docs/content.md) |
-| Optional provider | `src/ai.ts`: at most one 6.5-second chat completion, 1200-token budget, reasoning effort configurable; only cited, verbatim reviewed excerpts are accepted |
+| Optional provider | `src/ai.ts`: at most one 6.5-second chat completion, 1200-token budget, reasoning effort configurable; generated hints cite reviewed evidence |
 | Paid-attempt limits | `src/admission.ts`, `src/quota.ts`, [quota configuration](docs/quota.md) |
 | Frontend handoff | `shared/contracts.ts` and `shared/articles.json`; copy the pair from one backend commit |
 

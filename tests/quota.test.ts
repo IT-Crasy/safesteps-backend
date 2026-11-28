@@ -31,6 +31,16 @@ test('admission requires both anonymous local gates followed by a singleton rese
   assert.deepEqual(trace, ['LIMIT:coach', 'BUDGET:coach', 'object:coach-global', 'POST /reserve']);
 });
 
+test('local AI mode skips the daily Durable Object cap but keeps both short-term gates', async () => {
+  const trace: string[] = [];
+  const env = gates(trace);
+  delete env.GLOBAL_QUOTA;
+  env.GLOBAL_DAILY_LIMIT = '0';
+  env.LOCAL_UNLIMITED_AI = 'true';
+  assert.equal(await admit(env), true);
+  assert.deepEqual(trace, ['LIMIT:coach', 'BUDGET:coach']);
+});
+
 const invalidCaps = [undefined, '', '0', '-1', '3.5', 'Infinity', '1e3', ' 2', '9007199254740992'];
 
 test('missing, disabled or invalid server caps short-circuit before any gate', async () => {

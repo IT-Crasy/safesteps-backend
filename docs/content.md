@@ -17,7 +17,7 @@
 
 ## Mark and Qinghe: synchronize releases
 
-From the backend root, `node scripts/shared.mjs` validates the complete production library and writes `shared/articles.json` and `shared/contracts.ts`. Do not hand-edit these files. Copy both to the frontend directory holding its knowledge and contract files, keeping the exact bytes, including line endings. Do not copy `content/`. Use the same approved version for both releases; do not deploy a half-updated pair.
+From the backend root, `node scripts/shared.mjs` validates the complete production library and writes `shared/articles.json` and `shared/contracts.ts`. Do not hand-edit these files. The export also includes `coachLessons.ts`, which pairs the four questions in each lesson with a passage and a fictional exercise note. A card is eligible only while its passage matches a retrieved approved article. Copy all three files to the frontend directory holding its knowledge and contract files, keeping the exact bytes, including line endings. Do not copy `content/`. Use the same approved version for both releases; do not deploy a half-updated pair.
 
 ```sh
 node scripts/shared.mjs --check                        # backend CI: read-only

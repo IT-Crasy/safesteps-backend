@@ -1,3 +1,4 @@
+import { lessonCard, lessonFallback } from './coachLessons.ts';
 import published from './articles.json' with { type: 'json' };
 import type { CoachRequest, CoachResponse, ModuleId } from './contracts.ts';
 
@@ -45,12 +46,15 @@ export function retrieve(request: CoachRequest, articles: readonly Article[] = p
  * most three records is idempotent, which is why the caller in index.ts can
  * pass its own result straight through.
  *
- * Every sentence returned is copied from an approved record. Nothing is
- * generated, paraphrased or summarised.
+ * A matched lesson card pairs an exercise note with an approved passage.
  */
 export function offline(request: CoachRequest, docs: readonly Article[]): CoachResponse {
-  const [source] = retrieve(request, docs);
+  const ranked = retrieve(request, docs);
+  const selected = lessonCard(request.moduleId, request.helpIntent, ranked);
+  const source = selected ? ranked.find(doc => doc.id === selected.id) : ranked[0];
   if (!source) return { mode: 'offline', answer: 'No reviewed guidance is available for this lesson yet. You can still practise the activity.', keyLessons: [], sourceIds: [] };
+
+  if (selected) return lessonFallback(selected, request.helpIntent, source.type);
 
   const consequence = source.consequences[0];
   let answer: string;

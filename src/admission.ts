@@ -5,6 +5,7 @@ interface LocalLimit {
 export interface AdmissionEnv {
   LIMIT?: LocalLimit;
   BUDGET?: LocalLimit;
+  LOCAL_UNLIMITED_AI?: string;
   GLOBAL_DAILY_LIMIT?: string;
   GLOBAL_QUOTA?: {
     getByName(name: string): {
@@ -25,7 +26,8 @@ const ADMISSION_TIMEOUT_MS = 700;
 // Reserve immediately before one provider attempt. No caller-provided keys.
 export async function admit(env: AdmissionEnv): Promise<boolean> {
   const { LIMIT, BUDGET, GLOBAL_QUOTA } = env;
-  if (!LIMIT || !BUDGET || !GLOBAL_QUOTA || !dailyLimit(env.GLOBAL_DAILY_LIMIT)) return false;
+  const localUnlimited = env.LOCAL_UNLIMITED_AI === 'true';
+  if (!LIMIT || !BUDGET || (!localUnlimited && (!GLOBAL_QUOTA || !dailyLimit(env.GLOBAL_DAILY_LIMIT)))) return false;
   const end = Date.now() + ADMISSION_TIMEOUT_MS;
   let expired = false;
   const inTime = () => !expired && Date.now() < end;
@@ -38,7 +40,8 @@ export async function admit(env: AdmissionEnv): Promise<boolean> {
   const reserve = async () => {
     if ((await LIMIT.limit({ key: 'coach' })).success !== true || !inTime()) return false;
     if ((await BUDGET.limit({ key: 'coach' })).success !== true || !inTime()) return false;
-    const quota = GLOBAL_QUOTA.getByName('coach-global');
+    if (localUnlimited) return inTime();
+    const quota = GLOBAL_QUOTA!.getByName('coach-global');
     return (await quota.fetch('https://quota.internal/reserve', { method: 'POST' })).status === 204 && inTime();
   };
   try {
