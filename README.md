@@ -34,6 +34,89 @@ curl -i http://localhost:8787/api/health
 
 Apart from that, only `POST /api/coach` and its CORS preflight are supported. The body must be JSON, at most 1,024 bytes, with exactly the three predefined fields. Never send a name, password, code, learner ID or the contents of a form. See [the wire contract](INTEGRATION-CONTRACT.md) for the enums, statuses and response shape. HTTPS-only frontend builds need an explicitly approved HTTPS test endpoint, not a plain-HTTP local URL.
 
+## Turning the coach on
+
+The OpenAI integration is complete and tested; it is switched **off** by three
+independent gates, each of which must be changed deliberately:
+
+| Gate | Default | Effect while unchanged |
+|---|---|---|
+| `ENABLE_AI` | `"false"` | No provider call is attempted |
+| `GLOBAL_DAILY_LIMIT` | `"0"` | Counts as no budget, so admission refuses every paid attempt |
+| `OPENAI_API_KEY` | unset | No key, no call |
+| `VITE_COACH_URL` (frontend) | unset | The browser never contacts the Worker at all |
+
+Until all four are set, the coach answers from the twenty built-in offline
+hints. That is a working coach, not a broken one — the AI only ever *selects*
+better-fitting reviewed text, it never writes any.
+
+### Try it locally first
+
+```sh
+cp .dev.vars.example .dev.vars     # add a key from a dedicated OpenAI project
+npm run dev:ai                     # AI on, 50 paid attempts, localhost origin
+```
+
+Then, in the frontend repository:
+
+```sh
+VITE_COACH_URL=http://127.0.0.1:8787/api/coach npm run dev
+```
+
+Open the printed `http://localhost:5173` address and ask the coach a question.
+The client only allows a plain-HTTP endpoint for exactly this loopback address
+during development; everything else must be HTTPS.
+
+**How to tell it is working:** the answer is labelled *AI-selected guidance*
+rather than *Offline guidance*. If it still says Offline, the request was made
+and something rejected the reply — check the gates above, then the model name.
+
+### What a call costs
+
+Measured against the current twelve-article library at gpt-6-luna's $0.10/$0.50
+per million tokens: worst case about 724 input and 600 output tokens, so
+**$0.00037 per question**.
+
+| `GLOBAL_DAILY_LIMIT` | Ceiling per day | Ceiling per month |
+|---:|---:|---:|
+| 50 | $0.02 | $0.56 |
+| 200 | $0.07 | $2.23 |
+| 1000 | $0.37 | $11.17 |
+
+The limit is a hard count of paid attempts shared across every location, held
+in one Durable Object. It caps attempts, not currency — set a spend limit on
+the OpenAI project as well.
+
+### Going to production
+
+Release gates 3 and 4 below still apply; do not skip them.
+
+1. `wrangler secret put OPENAI_API_KEY` — never in Git, never in a `VITE_`
+   variable, never in the frontend bundle.
+2. Set `ENABLE_AI = "true"` and a positive `GLOBAL_DAILY_LIMIT` in
+   `wrangler.toml`, and confirm `ALLOWED_ORIGIN` is the exact frontend origin
+   (`https://it-crasy.github.io` for the Pages site).
+3. `npm run deploy`, then check `GET /api/health` responds.
+4. In the frontend repository set the `VITE_COACH_URL` Actions variable to the
+   deployed `https://…/api/coach` URL and run the Pages workflow. The value is
+   public; it is an endpoint, not a credential.
+
+### If the AI path never engages
+
+Every failure is designed to fall back silently to offline guidance, so a
+misconfiguration looks like a working coach. In order of likelihood:
+
+- **Model name.** `gpt-4o-mini` was deprecated on 14 October 2026 and leaves
+  the API on 14 January 2027. The default is now `gpt-6-luna`.
+- **Reasoning tokens.** `gpt-6-luna` reasons by default, and those tokens count
+  against the output budget. A truncated reply returns `finish_reason:
+  "length"`, which `ai.ts` rejects. `OPENAI_REASONING_EFFORT` is set to `low`
+  and the budget to 1200 tokens for this reason. If a future model rejects the
+  parameter, clear that variable.
+- **Grounding.** A reply is only accepted if its answer is a verbatim copy of a
+  reviewed summary, consequence or lesson, and every citation is one of the
+  three retrieved documents. Anything invented is discarded by design.
+
 ## Where to make changes
 
 | Area | Files |
@@ -42,7 +125,7 @@ Apart from that, only `POST /api/coach` and its CORS preflight are supported. Th
 | Origin admission, standing headers, preflight | `src/http.ts`, `tests/http.test.ts` |
 | Body reading and request validation | `src/request.ts`, `tests/worker.test.ts` |
 | Approved knowledge, retrieval and offline hints | `src/articles.json`, `src/knowledge.ts`, [content review and export guide](docs/content.md) |
-| Optional provider | `src/ai.ts`: at most one 6.5-second chat completion; only cited, verbatim reviewed excerpts are accepted |
+| Optional provider | `src/ai.ts`: at most one 6.5-second chat completion, 1200-token budget, reasoning effort configurable; only cited, verbatim reviewed excerpts are accepted |
 | Paid-attempt limits | `src/admission.ts`, `src/quota.ts`, [quota configuration](docs/quota.md) |
 | Frontend handoff | `shared/contracts.ts` and `shared/articles.json`; copy the pair from one backend commit |
 

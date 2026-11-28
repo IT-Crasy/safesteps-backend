@@ -4,11 +4,20 @@ compatibility_date = "2026-10-01"
 workers_dev = true
 preview_urls = false
 
+# AI is off and the paid-attempt budget is zero. Both must be changed
+# deliberately: GLOBAL_DAILY_LIMIT only counts as a budget when it is a plain
+# positive integer, so "0" blocks every paid attempt even if ENABLE_AI is true.
+# See "Turning the coach on" in README.md before changing either.
 [vars]
 ALLOWED_ORIGIN = "https://it-crasy.github.io"
 ENABLE_AI = "false"
 GLOBAL_DAILY_LIMIT = "0"
-OPENAI_MODEL = "gpt-4o-mini"
+# gpt-4o-mini was deprecated on 2026-10-14 and leaves the API on 2027-01-14.
+OPENAI_MODEL = "gpt-6-luna"
+# Selecting one reviewed sentence needs no deliberation, and reasoning tokens
+# would eat the output budget and the 6.5s deadline. Clear this value if a
+# future model rejects the parameter.
+OPENAI_REASONING_EFFORT = "low"
 
 [observability]
 enabled = false

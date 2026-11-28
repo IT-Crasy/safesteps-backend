@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "wrangler dev --local --var ALLOWED_ORIGIN:http://localhost:5173",
+    "dev:ai": "wrangler dev --local --var ALLOWED_ORIGIN:http://localhost:5173 --var ENABLE_AI:true --var GLOBAL_DAILY_LIMIT:50",
     "test": "tsx --test tests/*.test.ts",
     "check": "tsc --noEmit && node scripts/shared.mjs --check",
     "export:shared": "node scripts/shared.mjs",

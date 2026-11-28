@@ -10,9 +10,16 @@ export interface Env extends AdmissionEnv {
   ENABLE_AI?: string;
   OPENAI_API_KEY?: string;
   OPENAI_MODEL?: string;
+  OPENAI_REASONING_EFFORT?: string;
 }
 
-const DEFAULT_MODEL = 'gpt-4o-mini';
+/**
+ * gpt-4o-mini, the previous default, was deprecated on 14 October 2026 and is
+ * removed from the API on 14 January 2027. gpt-6-luna is OpenAI's named
+ * replacement: Chat Completions, structured outputs, $0.10/$0.50 per million
+ * tokens at the time of writing.
+ */
+const DEFAULT_MODEL = 'gpt-6-luna';
 
 /**
  * Liveness only.
@@ -94,7 +101,7 @@ async function coach(
     try {
       const result = await generate(
         context, docs, env.OPENAI_API_KEY, env.OPENAI_MODEL || DEFAULT_MODEL, call,
-        () => admit(env),
+        () => admit(env), env.OPENAI_REASONING_EFFORT,
       );
       if (result) return Response.json(result, { headers });
     } catch {

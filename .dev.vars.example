@@ -1,0 +1,7 @@
+# Copy to `.dev.vars` and fill in a key to run `npm run dev:ai` locally.
+# `.dev.vars*` is gitignored. Never commit a real key, and never put one in a
+# VITE_ variable or anywhere in the frontend: those ship to the browser.
+#
+# Use a key from a dedicated OpenAI project with its own spend limit, so a
+# mistake here cannot touch anything else.
+OPENAI_API_KEY=sk-replace-me

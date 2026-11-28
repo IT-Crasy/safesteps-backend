@@ -32,11 +32,31 @@ test('one bounded, non-stored JSON completion uses only the selected knowledge a
   const body = await seen.json();
   assert.equal(body.store, false);
   assert.equal(body.model, 'mock-model');
-  assert.equal(body.max_completion_tokens, 350);
+  assert.equal(body.max_completion_tokens, 1200);
   assert.deepEqual(body.response_format, { type: 'json_object' });
   const prompt = JSON.stringify(body.messages);
   for (const text of [doc.id, doc.summary, doc.lesson, request.moduleId, request.helpIntent, request.readingLevel]) assert.ok(prompt.includes(text));
   for (const text of [doc.url, 'mock-only']) assert.ok(!prompt.includes(text));
+});
+
+test('reasoning effort is forwarded only when it is a value the provider accepts', async () => {
+  const sent = async (effort?: string) => {
+    let body: Record<string, unknown> | undefined;
+    await generate(request, [doc], 'mock-only', 'mock-model', async (url, init) => {
+      body = await new Request(url, init).json();
+      return completion(output);
+    }, async () => true, effort);
+    return body;
+  };
+  // A bounded extraction task: the lowest setting keeps the call inside the
+  // deadline and leaves the output budget for the quoted text.
+  assert.equal((await sent('low'))?.reasoning_effort, 'low');
+  assert.equal((await sent('none'))?.reasoning_effort, 'none');
+  // Unset or unrecognised omits the field entirely, so a model that rejects
+  // the parameter can be recovered by clearing one variable.
+  for (const effort of [undefined, '', 'turbo', 'LOW', '1']) {
+    assert.ok(!Object.hasOwn((await sent(effort))!, 'reasoning_effort'), `must omit ${JSON.stringify(effort)}`);
+  }
 });
 
 const other: Article = { ...doc, id: 'KB-009', summary: 'The practice code is private.', lesson: 'Keep the practice code private.' };

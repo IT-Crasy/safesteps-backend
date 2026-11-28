@@ -29,6 +29,36 @@ function validate(value: unknown, library: readonly Excerpt[], intent: CoachRequ
 const DEADLINE_MS = 6500;
 const MAX_RESPONSE_BYTES = 16 * 1024;
 
+/**
+ * Output budget for one completion.
+ *
+ * A grounded reply is a verbatim copy of reviewed text: across the current
+ * library the largest possible one is about 260 tokens. The rest of this
+ * budget is headroom for a reasoning model's internal tokens, which count
+ * against the same cap. That headroom matters because a reply cut short comes
+ * back as finish_reason "length", which this module rejects — so too small a
+ * cap does not degrade the answer, it silently disables the AI path entirely
+ * while still being charged for.
+ */
+const MAX_COMPLETION_TOKENS = 1200;
+
+/**
+ * Reasoning levels this module will forward. Selecting one verbatim sentence
+ * from at most three supplied documents needs no deliberation, so the Worker
+ * is configured for the lowest setting: it keeps the call inside the 6.5s
+ * deadline and stops reasoning tokens consuming the output budget.
+ *
+ * An unset or unrecognised value omits the field, which is the escape hatch if
+ * a future model rejects the parameter.
+ */
+const REASONING_EFFORTS = ['none', 'minimal', 'low', 'medium', 'high'] as const;
+
+function reasoningField(effort?: string): { reasoning_effort?: string } {
+  return (REASONING_EFFORTS as readonly string[]).includes(effort ?? '')
+    ? { reasoning_effort: effort }
+    : {};
+}
+
 async function readEnvelope(response: Response, signal: AbortSignal): Promise<unknown> {
   if (!response.ok || signal.aborted || Number(response.headers.get('content-length')) > MAX_RESPONSE_BYTES) {
     void response.body?.cancel().catch(() => {});
@@ -65,7 +95,8 @@ function parseCompletion(envelope: unknown, library: readonly Excerpt[], intent:
 }
 
 export async function generate(request: CoachRequest, docs: readonly Article[], key: string, model: string,
-  call: typeof fetch = fetch, reserve: () => Promise<boolean> = async () => true): Promise<CoachResponse | null> {
+  call: typeof fetch = fetch, reserve: () => Promise<boolean> = async () => true,
+  reasoningEffort?: string): Promise<CoachResponse | null> {
   const { moduleId, helpIntent, readingLevel } = request;
   if (!modules.includes(moduleId) || !intents.includes(helpIntent) || readingLevel !== 'beginner' ||
       Object.keys(request).length !== 3 || !text(key, 1024) || !text(model, 128)) return null;
@@ -82,7 +113,9 @@ export async function generate(request: CoachRequest, docs: readonly Article[], 
       method: 'POST', redirect: 'error', signal: controller.signal,
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
       body: JSON.stringify({
-        model, store: false, max_completion_tokens: 350, response_format: { type: 'json_object' },
+        model, store: false, max_completion_tokens: MAX_COMPLETION_TOKENS,
+        response_format: { type: 'json_object' },
+        ...reasoningField(reasoningEffort),
         messages: [
           { role: 'system', content: instructions },
           { role: 'user', content: JSON.stringify({ moduleId, helpIntent, readingLevel, library }) },

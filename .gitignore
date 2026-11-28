@@ -1,6 +1,8 @@
 node_modules/
 .wrangler/
 .dev.vars*
+# ...but the placeholder template carries no secret and should be shared.
+!.dev.vars.example
 .env*
 *.pem
 *.key
