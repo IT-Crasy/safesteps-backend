@@ -1,7 +1,8 @@
-import { intents, modules, type CoachRequest } from './contracts.ts';
 import { offline, retrieve, type Article } from './knowledge.ts';
 import { admit, type AdmissionEnv } from './admission.ts';
 import { generate } from './ai.ts';
+import { acceptsOrigin, baseHeaders, errorResponse, preflight } from './http.ts';
+import { readContext } from './request.ts';
 export { GlobalQuota } from './quota.ts';
 
 export interface Env extends AdmissionEnv {
@@ -11,89 +12,97 @@ export interface Env extends AdmissionEnv {
   OPENAI_MODEL?: string;
 }
 
-const maxBytes = 1024;
-function acceptsOrigin(origin: string | null, configured?: string): origin is string {
-  if (!origin || origin !== configured) return false;
-  try {
-    const url = new URL(origin);
-    return ['https:', 'http:'].includes(url.protocol) && url.origin === origin;
-  } catch { return false; }
+const DEFAULT_MODEL = 'gpt-4o-mini';
+
+/**
+ * Liveness only.
+ *
+ * Deliberately answers without an Origin header, because a deployment smoke
+ * check (QA-10) and an uptime monitor are not browsers. It reports nothing
+ * beyond "this Worker is running": not the configuration, not whether AI is
+ * enabled, not the library size, not a version. Nothing here consumes quota or
+ * reaches the provider.
+ */
+function health(request: Request, headers: Headers): Response {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    headers.set('Allow', 'GET, HEAD');
+    return errorResponse(405, 'Use GET.', headers);
+  }
+  return Response.json({ status: 'ok' }, { headers });
 }
 
-// Only the three public enum values can cross the request boundary. Do not log
-// invalid bodies, URLs, headers, parse errors or provider responses.
-async function readContext(req: Request): Promise<CoachRequest | 400 | 413> {
-  if (Number(req.headers.get('Content-Length')) > maxBytes) return 413;
-  const reader = req.body?.getReader();
-  if (!reader) return 400;
-  const bytes = new Uint8Array(maxBytes);
-  let length = 0;
-  try {
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      if (length + value.byteLength > maxBytes) {
-        void reader.cancel().catch(() => {});
-        return 413;
-      }
-      bytes.set(value, length);
-      length += value.byteLength;
-    }
-    const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes.subarray(0, length));
-    const data: unknown = JSON.parse(text);
-    if (!data || typeof data !== 'object' || Array.isArray(data)) return 400;
-    // JSON.parse discards duplicate keys. In a flat string-valued object,
-    // every colon outside a JSON string introduces exactly one member.
-    const punctuation = text.replace(/"(?:[^"\\]|\\.)*"/gs, '');
-    if (punctuation.split(':').length !== 4 || Object.keys(data).length !== 3) return 400;
-    const { moduleId, helpIntent, readingLevel } = data as Record<string, unknown>;
-    if (!modules.some(id => id === moduleId) || !intents.some(id => id === helpIntent) || readingLevel !== 'beginner') return 400;
-    return { moduleId, helpIntent, readingLevel } as CoachRequest;
-  } catch { return 400; }
-  finally { reader.releaseLock(); }
-}
-
-/** Dependency injection for local tests only. The Worker always uses the approved library. */
+/**
+ * Builds the request handler.
+ *
+ * `articles` is dependency injection for local tests only; the deployed Worker
+ * always reads the approved library that `knowledge.ts` imports.
+ */
 export function createHandler(articles?: readonly Article[]) {
-  return async function handle(req: Request, env: Env, call: typeof fetch = fetch): Promise<Response> {
-    const origin = req.headers.get('Origin');
-    const headers = new Headers({
-      'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Vary': 'Origin',
-    });
+  return async function handle(request: Request, env: Env, call: typeof fetch = fetch): Promise<Response> {
+    const origin = request.headers.get('Origin');
     const allowed = acceptsOrigin(origin, env.ALLOWED_ORIGIN);
-    if (allowed) headers.set('Access-Control-Allow-Origin', origin);
-    const error = (status: number, message: string) => Response.json({ error: message }, { status, headers });
-    const url = new URL(req.url);
+    const headers = baseHeaders(origin, allowed);
+    const error = (status: number, message: string) => errorResponse(status, message, headers);
+
+    const url = new URL(request.url);
+    // A query string is refused rather than ignored: this API takes no
+    // parameters, so one being present means the caller is not the frontend.
+    if (url.pathname === '/api/health' && !url.search) return health(request, headers);
     if (url.pathname !== '/api/coach' || url.search) return error(404, 'Route not found.');
     if (!allowed) return error(403, 'Origin not allowed.');
-    if (req.method === 'OPTIONS') {
-      const method = req.headers.get('Access-Control-Request-Method');
-      const names = req.headers.get('Access-Control-Request-Headers')?.toLowerCase().split(',');
-      if ((method && method !== 'POST') || names?.some(name => name.trim() !== 'content-type')) return error(403, 'Preflight not allowed.');
-      headers.set('Access-Control-Allow-Methods', 'POST, OPTIONS');
-      headers.set('Access-Control-Allow-Headers', 'Content-Type');
-      return new Response(null, { status: 204, headers });
-    }
-    if (req.method !== 'POST') {
+    if (request.method === 'OPTIONS') return preflight(request, headers);
+    if (request.method !== 'POST') {
       headers.set('Allow', 'POST, OPTIONS');
       return error(405, 'Use POST.');
     }
-    if (req.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase() !== 'application/json') return error(415, 'Send application/json.');
-    const context = await readContext(req);
+    if (request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase() !== 'application/json') {
+      return error(415, 'Send application/json.');
+    }
+
+    const context = await readContext(request);
     if (context === 400) return error(400, 'Expected a predefined beginner coach request.');
     if (context === 413) return error(413, 'Request exceeds 1024 bytes.');
 
-    const docs = retrieve(context, articles);
-    const fallback = offline(context, docs);
-    if (docs.length && env.ENABLE_AI === 'true' && env.OPENAI_API_KEY?.trim()) {
-      try {
-        const result = await generate(context, docs, env.OPENAI_API_KEY, env.OPENAI_MODEL || 'gpt-4o-mini', call, () => admit(env));
-        if (result) return Response.json(result, { headers });
-      } catch { /* Binding/provider failures must not interrupt the lesson. */ }
-    }
-    return Response.json(fallback, { headers });
+    return coach(context, env, call, headers, articles);
   };
 }
 
+/**
+ * The coach pipeline, in the order the brief requires.
+ *
+ * The verified offline answer is produced *first*, from the approved library,
+ * and is what the learner gets unless a provider reply survives validation.
+ * The AI is an optional improvement on a working answer, never a dependency:
+ * no key, no quota, a slow provider, a transport error or an unverifiable
+ * payload all land on the same already-prepared response.
+ *
+ * With no reviewed document for the lesson there is nothing an answer could be
+ * grounded in, so no call is attempted at all — which also means an empty
+ * library cannot spend money.
+ */
+async function coach(
+  context: Awaited<ReturnType<typeof readContext>> & object,
+  env: Env,
+  call: typeof fetch,
+  headers: Headers,
+  articles?: readonly Article[],
+): Promise<Response> {
+  const docs = retrieve(context, articles);
+  const fallback = offline(context, docs);
+
+  if (docs.length && env.ENABLE_AI === 'true' && env.OPENAI_API_KEY?.trim()) {
+    try {
+      const result = await generate(
+        context, docs, env.OPENAI_API_KEY, env.OPENAI_MODEL || DEFAULT_MODEL, call,
+        () => admit(env),
+      );
+      if (result) return Response.json(result, { headers });
+    } catch {
+      // A binding or provider failure must not interrupt the lesson.
+    }
+  }
+  return Response.json(fallback, { headers });
+}
+
 export const handle = createHandler();
-export default { fetch: (req: Request, env: Env) => handle(req, env) };
+export default { fetch: (request: Request, env: Env) => handle(request, env) };

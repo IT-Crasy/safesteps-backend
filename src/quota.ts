@@ -1,4 +1,4 @@
-import { dailyLimit } from './admission';
+import { dailyLimit } from './admission.ts';
 
 // Structural subset of the SQLite Durable Object API; no runtime SDK dependency.
 interface SqlStorage {

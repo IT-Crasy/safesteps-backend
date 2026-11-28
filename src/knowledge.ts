@@ -17,6 +17,16 @@ export interface Article {
   reviewedAt: string;
 }
 
+/**
+ * The at-most-three approved documents in scope for one question.
+ *
+ * Ranking prefers an incident for "give me an example" and guidance otherwise,
+ * then a document tagged with the asked intent. Fictional scenarios score zero
+ * so they rank last and can never be presented as real-world evidence. Ties
+ * break on ID so the order is stable, which is what lets the frontend
+ * independently re-derive the same three documents and reject a citation from
+ * outside them.
+ */
 export function retrieve(request: CoachRequest, articles: readonly Article[] = published as Article[]): Article[] {
   const preferred = request.helpIntent === 'real_world_example' ? 'incident' : 'guidance';
   const score = (a: Article) => (a.type === preferred ? 4 : a.type === 'scenario' ? 0 : 2)
@@ -26,6 +36,18 @@ export function retrieve(request: CoachRequest, articles: readonly Article[] = p
     .slice(0, 3);
 }
 
+/**
+ * The deterministic answer every learner can always be given.
+ *
+ * `docs` is re-ranked rather than trusted: this function is called directly
+ * with unfiltered lists (see tests/knowledge.test.ts), so the review and module
+ * filters have to apply here too. Re-ranking an already-retrieved list of at
+ * most three records is idempotent, which is why the caller in index.ts can
+ * pass its own result straight through.
+ *
+ * Every sentence returned is copied from an approved record. Nothing is
+ * generated, paraphrased or summarised.
+ */
 export function offline(request: CoachRequest, docs: readonly Article[]): CoachResponse {
   const [source] = retrieve(request, docs);
   if (!source) return { mode: 'offline', answer: 'No reviewed guidance is available for this lesson yet. You can still practise the activity.', keyLessons: [], sourceIds: [] };

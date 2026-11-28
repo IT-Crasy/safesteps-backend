@@ -24,13 +24,23 @@ curl -i http://localhost:8787/api/coach \
   -d '{"moduleId":"mfa","helpIntent":"real_world_example","readingLevel":"beginner"}'
 ```
 
-Only `POST /api/coach` and its CORS preflight are supported. The body must be JSON, at most 1,024 bytes, with exactly the three predefined fields. Never send a name, password, code, learner ID or the contents of a form. See [the wire contract](INTEGRATION-CONTRACT.md) for the enums, statuses and response shape. HTTPS-only frontend builds need an explicitly approved HTTPS test endpoint, not a plain-HTTP local URL.
+`GET /api/health` answers `{"status":"ok"}` with no Origin header required, for deployment smoke
+tests and uptime monitoring. It takes no parameters, consumes no quota, makes no provider call and
+reports nothing about the configuration or the library:
+
+```sh
+curl -i http://localhost:8787/api/health
+```
+
+Apart from that, only `POST /api/coach` and its CORS preflight are supported. The body must be JSON, at most 1,024 bytes, with exactly the three predefined fields. Never send a name, password, code, learner ID or the contents of a form. See [the wire contract](INTEGRATION-CONTRACT.md) for the enums, statuses and response shape. HTTPS-only frontend builds need an explicitly approved HTTPS test endpoint, not a plain-HTTP local URL.
 
 ## Where to make changes
 
 | Area | Files |
 | --- | --- |
-| Request validation, CORS and orchestration | `src/index.ts`, `tests/worker.test.ts`, `tests/pipeline.test.ts` |
+| Routing and coach orchestration | `src/index.ts`, `tests/worker.test.ts`, `tests/pipeline.test.ts` |
+| Origin admission, standing headers, preflight | `src/http.ts`, `tests/http.test.ts` |
+| Body reading and request validation | `src/request.ts`, `tests/worker.test.ts` |
 | Approved knowledge, retrieval and offline hints | `src/articles.json`, `src/knowledge.ts`, [content review and export guide](docs/content.md) |
 | Optional provider | `src/ai.ts`: at most one 6.5-second chat completion; only cited, verbatim reviewed excerpts are accepted |
 | Paid-attempt limits | `src/admission.ts`, `src/quota.ts`, [quota configuration](docs/quota.md) |
