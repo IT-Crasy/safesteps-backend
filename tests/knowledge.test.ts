@@ -120,3 +120,23 @@ test('publication gate binds a human receipt to the approved record before expor
   assert.notEqual(run().status, 0);
   assert.deepEqual(JSON.parse(readFileSync(join(dir, 'shared/articles.json'), 'utf8')), []);
 });
+const expectedLead: Record<typeof modules[number], Record<typeof intents[number], string>> = {
+  register: { explain: 'KB-010', why_important: 'KB-005', real_world_example: 'KB-010', next_step: 'KB-007' },
+  password: { explain: 'KB-008', why_important: 'KB-005', real_world_example: 'KB-001', next_step: 'KB-010' },
+  mfa: { explain: 'KB-009', why_important: 'KB-004', real_world_example: 'KB-001', next_step: 'KB-009' },
+  recovery: { explain: 'KB-006', why_important: 'KB-006', real_world_example: 'KB-002', next_step: 'KB-006' },
+  scams: { explain: 'KB-011', why_important: 'KB-012', real_world_example: 'KB-003', next_step: 'KB-007' },
+};
+
+test('approved library: each question cites the most specific article, and every article is reachable', () => {
+  const library = json('src/articles.json') as Article[];
+  const cited = new Set<string>();
+  for (const moduleId of modules) for (const helpIntent of intents) {
+    const request = { moduleId, helpIntent, readingLevel: 'beginner' } as const;
+    const docs = retrieve(request, library);
+    assert.equal(docs[0]?.id, expectedLead[moduleId][helpIntent], `${moduleId}/${helpIntent}`);
+    assert.deepEqual(offline(request, docs).sourceIds, [docs[0].id], `${moduleId}/${helpIntent} offline`);
+    cited.add(docs[0].id);
+  }
+  assert.deepEqual([...cited].sort(), library.map(a => a.id).sort(), 'an approved article is never shown to learners');
+});
